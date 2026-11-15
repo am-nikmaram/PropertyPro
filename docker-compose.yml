@@ -7,7 +7,7 @@ services:
   #   environment:
   #     ACCEPT_EULA: "Y"
   #     MSSQL_PID: Developer
-  #     MSSQL_SA_PASSWORD: ${SQLSERVER_SA_PASSWORD:?Set SQLSERVER_SA_PASSWORD in .env}
+  #     MSSQL_SA_PASSWORD: ${PROPERTYPRO_CONNECTION_STRING}
   #   ports:
   #     - "1433:1433"
   #   volumes:
@@ -47,7 +47,7 @@ services:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_URLS: http://+:8080
 
-      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=PropertyProDb;User Id=sa;Password=${SQLSERVER_SA_PASSWORD};Encrypt=True;TrustServerCertificate=True"
+      ConnectionStrings__DefaultConnection: ${PROPERTYPRO_CONNECTION_STRING:?PROPERTYPRO_CONNECTION_STRING is missing from .env}
 
       Minio__Endpoint: aistor:9000
       Minio__AccessKey: ${AISTOR_ROOT_USER}
