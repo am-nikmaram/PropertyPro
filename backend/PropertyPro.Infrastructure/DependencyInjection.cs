@@ -140,7 +140,14 @@ public static class DependencyInjection
     (serviceProvider, options) =>
     {
         //options.UseSqlServer("DefaultConnection");
-        options.UseSqlServer(configuration.GetConnectionString("DefaultConnection"));
+        var connectionString=configuration.GetConnectionString("DefaultConnection");
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            throw new InvalidOperationException(
+                "ConnectionStrings:DefaultConnection is missing or empty.");
+        }
+
+        options.UseSqlServer(connectionString);
 
         options.AddInterceptors(
             serviceProvider.GetRequiredService<
