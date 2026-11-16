@@ -29,12 +29,14 @@ services:
       MINIO_ROOT_USER: ${AISTOR_ROOT_USER:?Set AISTOR_ROOT_USER in .env}
       MINIO_ROOT_PASSWORD: ${AISTOR_ROOT_PASSWORD:?Set AISTOR_ROOT_PASSWORD in .env}
     ports:
-      - "9000:9000"
-      - "9001:9001"
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
     volumes:
       - aistor_data:/mnt/data
       - ./minio.license/minio.license:/minio.license:ro
     command: server /mnt/data --console-address ":9001" --license /minio.license
+    networks:
+      - propertypro-network
 
 
   api:
@@ -44,10 +46,15 @@ services:
     container_name: propertypro-api
     restart: unless-stopped
     environment:
-      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_URLS: http://+:8080
 
       ConnectionStrings__DefaultConnection: ${PROPERTYPRO_CONNECTION_STRING:?PROPERTYPRO_CONNECTION_STRING is missing from .env}
+
+      Jwt__SecretKey: ${JWT_SECRET_KEY:?JWT_SECRET_KEY is required}
+      Jwt__Issuer: PropertyPro.Api
+      Jwt__Audience: PropertyPro.Client
+      Jwt__ExpirationMinutes: "60"
 
       Minio__Endpoint: aistor:9000
       Minio__AccessKey: ${AISTOR_ROOT_USER}
@@ -55,7 +62,7 @@ services:
       Minio__BucketName: propertypro
       Minio__UseSsl: "false"
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     depends_on:
       # sqlserver:
       #   condition: service_healthy
@@ -64,8 +71,12 @@ services:
 
 
 volumes:
-  sqlserver_data:
+ # sqlserver_data:
   aistor_data:
+
+  networks:
+  propertypro-network:
+    driver: bridge
 
 
 
