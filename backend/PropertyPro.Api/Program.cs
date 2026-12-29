@@ -17,6 +17,7 @@ builder.Services.AddPropertyProSwagger();
 
 builder.Services.AddApplication();
 
+
 builder.Services.AddInfrastructure(
     builder.Configuration);
 builder.Services.AddPropertyProAuthorization();
