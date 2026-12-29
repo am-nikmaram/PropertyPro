@@ -364,3 +364,5 @@ FodyWeavers.xsd
 /minio.license
 
 .env
+.env
+/backend/PropertyPro.Api/appsettings.Development.json

@@ -1,0 +1,43 @@
+name: Publish PropertyPro
+
+on:
+  push:
+    branches: [publish]
+  workflow_dispatch:
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/publish'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build Angular
+        working-directory: frontend/propertypro-web
+        run: |
+          npm ci
+          npm run build
+      - name: Copy Angular output
+        run: |
+          mkdir -p backend/PropertyPro.Api/wwwroot
+          cp -a frontend/propertypro-web/dist/propertypro-web/browser/. backend/PropertyPro.Api/wwwroot/
+      - name: Publish .NET
+        run: dotnet publish backend/PropertyPro.Api/PropertyPro.Api.csproj -c Release -o publish/PropertyPro
+      - name: Verify output
+        run: |
+          test -f publish/PropertyPro/wwwroot/index.html
+          test -f publish/PropertyPro/web.config
+      - name: Upload to SmarterASP.NET
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./publish/PropertyPro/
+          server-dir: ${{ secrets.FTP_SERVER_DIR }}
